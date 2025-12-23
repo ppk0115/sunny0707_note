@@ -1,0 +1,137 @@
+<!--pages/target/detail/detail.wxml-->
+<view class="container">
+  <!-- 加载中 -->
+  <view wx:if="{{isLoading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+  
+  <!-- 目标设置页面 -->
+  <view wx:else class="target-setting">
+    <!-- 打卡状态概览 -->
+    <view class="checkin-overview">
+      <text class="overview-title">打卡状态</text>
+      <view class="checkin-progress">
+        <view class="progress-bar-large">
+          <view 
+            class="progress-fill-large" 
+            style="width: {{todayCheckin ? (todayCheckin.times / target.totalTimes) * 100 : 0}}%"
+          ></view>
+        </view>
+        <text class="progress-text-large">
+          {{todayCheckin ? todayCheckin.times : 0}}/{{target.totalTimes}}次
+        </text>
+        
+        <!-- 今日打卡状态 -->
+        <view class="today-checkin-status">
+          <block wx:if="{{todayCheckin}}" >
+            <text class="status-text completed">今日已打卡 {{todayCheckin.times}} 次</text>
+          </block>
+          <block wx:else>
+            <text class="status-text active">今日尚未打卡</text>
+          </block>
+        </view>
+      </view>
+      
+
+    </view>
+    
+    <!-- 目标编辑表单 -->
+    <view class="target-edit-form">
+      <text class="form-section-title">目标信息设置</text>
+      
+      <!-- 标题输入 -->
+      <view class="form-item">
+        <text class="form-label required">目标标题</text>
+        <input 
+          class="input-control" 
+          placeholder="请输入目标标题" 
+          value="{{target.title}}" 
+          bindinput="onTitleInput"
+        />
+      </view>
+      
+      <!-- 描述输入 -->
+      <view class="form-item">
+        <text class="form-label">目标描述</text>
+        <textarea 
+          class="textarea-control" 
+          placeholder="请输入目标描述（可选）" 
+          value="{{target.description}}" 
+          bindinput="onDescriptionInput"
+          auto-height
+          maxlength="-1"
+        ></textarea>
+      </view>
+      
+      <!-- 目标类型选择 -->
+      <view class="form-item">
+        <text class="form-label required">目标类型</text>
+        <radio-group class="radio-group" bindchange="onTypeChange">
+          <label class="radio-item">
+            <radio value="once" checked="{{target.type === 'once'}}"/>
+            <text>一次性</text>
+          </label>
+          <label class="radio-item">
+            <radio value="daily" checked="{{target.type === 'daily'}}"/>
+            <text>每日</text>
+          </label>
+          <label class="radio-item">
+            <radio value="weekly" checked="{{target.type === 'weekly'}}"/>
+            <text>每周</text>
+          </label>
+        </radio-group>
+
+      </view>
+      
+      <!-- 分类选择 -->
+      <view class="form-item">
+        <text class="form-label">分类</text>
+        <picker 
+          mode="selector" 
+          range="{{categories}}" 
+          range-key="name" 
+          value="{{categoryIndex}}" 
+          bindchange="onCategoryChange"
+        >
+          <view class="picker-control">
+            {{targetCategoryName || '选择分类'}}
+          </view>
+        </picker>
+      </view>
+      
+      <!-- 每日打卡次数 -->
+      <view class="form-item">
+        <text class="form-label required">每日打卡次数</text>
+        <input 
+          class="input-control" 
+          type="number" 
+          placeholder="请输入每日需要打卡的次数" 
+          value="{{target.totalTimes}}" 
+          bindinput="onTotalTimesChange"
+          min="1"
+        />
+      </view>
+      
+      <!-- 打卡记录概览 -->
+      <view class="checkin-history-preview">
+        <text class="form-section-title">打卡记录</text>
+        <block wx:if="{{checkins.length === 0}}" >
+          <text class="no-history">暂无打卡记录</text>
+        </block>
+        <block wx:else>
+          <view class="checkin-item" wx:for="{{checkins.slice(0, 5)}}" wx:key="_id">
+            <text class="checkin-date">{{item.checkinDate}}</text>
+            <text class="checkin-times">打卡 {{item.times}} 次</text>
+          </view>
+          <text class="view-more" bindtap="viewAllHistory">查看全部</text>
+        </block>
+      </view>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="save-btn" bindtap="saveTarget">保存修改</button>
+      <button class="delete-btn" bindtap="deleteTarget">删除目标</button>
+    </view>
+  </view>
+</view>

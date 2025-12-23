@@ -1,0 +1,89 @@
+/** app.wxss **/
+
+/* 全局页面背景：柔和渐变，营造温馨氛围 */
+page {
+  background: linear-gradient(180deg, #fff7fb 0%, #f6f7ff 45%, #f7fff9 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* 通用页面容器：居中内容，留出呼吸空间 */
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 750rpx;
+  margin: 0 auto;
+  padding: 32rpx 28rpx 48rpx;
+}
+
+/* 通用卡片：圆角 + 柔和阴影，有“手感” */
+.card {
+  background-color: #ffffff;
+  border-radius: 28rpx;
+  box-shadow: 0 12rpx 40rpx rgba(255, 143, 173, 0.12);
+}
+
+/* 轻量卡片 */
+.card-soft {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 30rpx rgba(120, 143, 255, 0.12);
+}
+
+/* 胶囊标签样式 */
+.pill {
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pill-soft {
+  background-color: #fff5f8;
+  color: #ff8bb0;
+}
+
+.pill-muted {
+  background-color: #f4f5ff;
+  color: #7c8cff;
+}
+
+/* 文本色系 */
+.text-muted {
+  color: #9fa3b8;
+}
+
+.text-secondary {
+  color: #7c8cff;
+}
+
+.text-danger-soft {
+  color: #ff6b81;
+}
+
+/* 全局按钮风格：圆润 + 渐变 + 触感反馈 */
+button {
+  background: linear-gradient(135deg, #ff9ac2 0%, #ff82b0 100%);
+  color: #ffffff;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  padding: 0 40rpx;
+  box-shadow: 0 10rpx 30rpx rgba(255, 129, 174, 0.4);
+}
+
+button:focus {
+  outline: 0;
+}
+
+button::after {
+  border: none;
+}
+
+button:active {
+  transform: scale(0.96) translateY(2rpx);
+  box-shadow: 0 4rpx 18rpx rgba(255, 129, 174, 0.45);
+}

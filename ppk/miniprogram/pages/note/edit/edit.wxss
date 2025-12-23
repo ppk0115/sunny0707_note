@@ -1,0 +1,96 @@
+/* pages/note/edit/edit.wxss */
+.container {
+  padding: 32rpx 28rpx 40rpx;
+  box-sizing: border-box;
+}
+
+/* 表单样式：柔和卡片 */
+form {
+  background-color: #ffffff;
+  border-radius: 28rpx;
+  padding: 34rpx 30rpx 30rpx;
+  box-shadow: 0 14rpx 40rpx rgba(255, 143, 173, 0.16);
+}
+
+.form-item {
+  margin-bottom: 30rpx;
+}
+
+/* 标题输入样式 */
+.title-input {
+  width: 100%;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #4b4d66;
+  padding: 12rpx 6rpx 16rpx;
+  border-bottom: 2rpx solid rgba(255, 160, 190, 0.4);
+}
+
+/* 分类选择样式 */
+.form-label {
+  font-size: 28rpx;
+  color: #7c8cff;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.category-picker {
+  height: 80rpx;
+  background-color: #fdf7ff;
+  border-radius: 999rpx;
+  padding: 0 26rpx;
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  color: #4b4d66;
+  box-shadow: 0 8rpx 26rpx rgba(187, 196, 255, 0.32);
+}
+
+/* 内容输入样式 */
+.content-input {
+  width: 100%;
+  font-size: 30rpx;
+  color: #8a8da7;
+  line-height: 1.6;
+  min-height: 300rpx;
+  padding: 16rpx 6rpx 18rpx;
+  border-bottom: 2rpx solid #f3f3ff;
+  box-sizing: border-box;
+}
+
+/* 操作按钮样式 */
+.action-buttons {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 40rpx;
+  padding-top: 30rpx;
+  border-top: 1rpx solid #f6f6ff;
+}
+
+.cancel-btn, .save-btn {
+  width: 300rpx;
+  height: 80rpx;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  outline: none;
+}
+
+.cancel-btn {
+  background-color: #fdf7ff;
+  color: #9fa3b8;
+}
+
+.save-btn {
+  /* 具体渐变在全局 button 样式中，局部只负责布局 */
+  background-color: transparent;
+  color: #ffffff;
+}
+
+/* 禁用状态样式 */
+button[disabled] {
+  opacity: 0.6;
+}

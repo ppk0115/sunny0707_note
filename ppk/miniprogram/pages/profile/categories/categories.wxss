@@ -1,0 +1,194 @@
+/* pages/profile/categories/categories.wxss */
+.categories-container {
+  padding: 20rpx;
+  background-color: #f6f6f6;
+  min-height: 100vh;
+}
+
+/* 顶部切换栏 */
+.tab-bar {
+  display: flex;
+  background-color: #fff;
+  border-radius: 10rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.tab-item {
+  flex: 1;
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 32rpx;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.tab-item.active {
+  background-color: #07c160;
+  color: #fff;
+}
+
+/* 分类列表 */
+.categories-list {
+  background-color: #fff;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.loading, .empty {
+  padding: 60rpx 0;
+  text-align: center;
+  color: #999;
+  font-size: 32rpx;
+}
+
+.empty-tip {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #ccc;
+}
+
+.category-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.category-item:last-child {
+  border-bottom: none;
+}
+
+.category-info {
+  flex: 1;
+}
+
+.category-name {
+  display: block;
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.category-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.category-actions {
+  display: flex;
+  gap: 10rpx;
+}
+
+.action-btn {
+  padding: 0 20rpx;
+  font-size: 24rpx;
+  line-height: 40rpx;
+}
+
+.edit-btn {
+  background-color: #e8f5e8;
+  color: #07c160;
+}
+
+.delete-btn {
+  background-color: #ffebee;
+  color: #f56c6c;
+}
+
+/* 新增分类按钮 */
+.add-btn-wrapper {
+  padding: 20rpx;
+}
+
+.add-btn {
+  width: 100%;
+  border-radius: 10rpx;
+  font-size: 32rpx;
+  padding: 20rpx 0;
+}
+
+/* 弹窗样式 */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: #fff;
+  border-radius: 10rpx;
+  width: 80%;
+  max-width: 500rpx;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 34rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.modal-close {
+  font-size: 48rpx;
+  color: #999;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 30rpx;
+}
+
+.input {
+  width: 100%;
+  padding: 20rpx;
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  box-sizing: border-box;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20rpx;
+  padding: 20rpx 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.modal-btn {
+  padding: 0 30rpx;
+  font-size: 32rpx;
+  line-height: 50rpx;
+  border-radius: 8rpx;
+}
+
+.cancel-btn {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.confirm-btn {
+  background-color: #07c160;
+  color: #fff;
+}

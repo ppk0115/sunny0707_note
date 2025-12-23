@@ -1,0 +1,102 @@
+<!--pages/profile/index/index.wxml-->
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-info">
+      <!-- 头像区域 -->
+      <view class="avatar-section">
+        <image class="avatar" src="{{userInfo.avatarUrl}}" bindtap="chooseAvatar"></image>
+        <text class="avatar-edit-tip">点击修改头像</text>
+      </view>
+      
+      <!-- 昵称区域 -->
+      <view class="nickname-section">
+        <view class="nickname-row">
+          <text class="nickname">{{userInfo.nickName}}</text>
+          <text class="nickname-edit-btn" bindtap="editNickname">编辑</text>
+        </view>
+        <text class="uid">ID: {{userInfo.openid.substring(0, 8)}}...</text>
+      </view>
+    </view>
+    
+    <!-- 微信信息同步选项 -->
+    <view class="wechat-sync-section">
+      <text class="sync-title">同步微信信息</text>
+      <view class="sync-options">
+        <view class="sync-item" bindtap="syncWechatAvatar">
+          <text class="sync-label">使用微信头像</text>
+          <image class="sync-icon" src="/images/icons/check.png" wx:if="{{isWechatAvatar}}"></image>
+        </view>
+        <view class="sync-item" bindtap="syncWechatNickname">
+          <text class="sync-label">使用微信昵称</text>
+          <image class="sync-icon" src="/images/icons/check.png" wx:if="{{isWechatNickname}}"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 统计数据 -->
+  <view class="stats-section">
+    <view class="stat-item">
+      <text class="stat-number">{{stats.notesCount}}</text>
+      <text class="stat-label">笔记</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.targetsCount}}</text>
+      <text class="stat-label">目标</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.completedTargetsCount}}</text>
+      <text class="stat-label">已完成</text>
+    </view>
+  </view>
+  
+  <!-- 功能列表 -->
+  <view class="function-section">
+    <view class="function-item" bindtap="goToCategories">
+      <text class="function-title">分类管理</text>
+      <image class="function-arrow" src="/images/arrow.svg"></image>
+    </view>
+    <view class="function-item" bindtap="goToAbout">
+      <text class="function-title">关于</text>
+      <image class="function-arrow" src="/images/arrow.svg"></image>
+    </view>
+    <view class="function-item" bindtap="goToFeedback">
+      <text class="function-title">意见反馈</text>
+      <image class="function-arrow" src="/images/arrow.svg"></image>
+    </view>
+    <view class="function-item" bindtap="clearCache">
+      <text class="function-title">清除缓存</text>
+      <image class="function-arrow" src="/images/arrow.svg"></image>
+    </view>
+    <view class="function-item" bindtap="logout">
+      <text class="function-title logout">退出登录</text>
+      <image class="function-arrow" src="/images/arrow.svg"></image>
+    </view>
+  </view>
+  
+  <!-- 昵称编辑弹窗 -->
+  <view class="modal" wx:if="{{showNicknameModal}}">
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">修改昵称</text>
+        <text class="modal-close" bindtap="closeNicknameModal">×</text>
+      </view>
+      <view class="modal-body">
+        <input 
+          class="nickname-input" 
+          placeholder="请输入新昵称" 
+          value="{{newNickname}}" 
+          bindinput="onNicknameInput"
+          focus="{{showNicknameModal}}"
+        ></input>
+      </view>
+      <view class="modal-footer">
+        <button class="modal-cancel" bindtap="closeNicknameModal">取消</button>
+        <button class="modal-confirm" bindtap="saveNickname">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,45 @@
+<!-- login.wxml -->
+<view class="login-container">
+  <view class="login-content">
+    <!-- 小程序Logo -->
+    <view class="logo-wrapper">
+      <image class="logo" src="/images/avatar.png"></image>
+    </view>
+    
+    <!-- 欢迎语 -->
+    <view class="welcome-text">
+      <text class="title">欢迎使用记事小程序</text>
+      <text class="subtitle">记录生活，实现目标</text>
+    </view>
+    
+    <!-- 登录按钮 -->
+    <view class="login-btn-wrapper">
+      <button 
+        class="login-btn" 
+        type="primary" 
+        open-type="getUserInfo"
+        bindgetuserinfo="onGetUserInfo"
+      >
+        微信授权登录
+      </button>
+    </view>
+    
+    <!-- 隐私政策 -->
+    <view class="privacy-text">
+      <text>登录即表示您同意</text>
+      <text class="link" bindtap="goToPrivacy">《隐私政策》</text>
+      <text>和</text>
+      <text class="link" bindtap="goToUserAgreement">《用户协议》</text>
+    </view>
+    
+    
+
+    <!-- 测试区域 -->
+    <view class="test-section">
+    <text selectable="true">{{testResult}}</text>
+      <button class="test-btn" type="primary" bindtap="testWxLogin" size="mini">测试微信登录接口</button>
+      <text class="test-tip">点击测试获取code并发送到服务器</text>
+      <view class="test-result" wx:if="{{testResult}}">{{testResult}}</view>
+    </view>
+  </view>
+</view>

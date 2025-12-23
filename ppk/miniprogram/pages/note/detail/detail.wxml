@@ -1,0 +1,33 @@
+<!--pages/note/detail/detail.wxml-->
+<view class="container">
+  <!-- 加载中 -->
+  <view wx:if="{{isLoading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+  
+  <!-- 笔记详情 -->
+  <view wx:else class="note-detail">
+    <text class="note-title">{{note.title}}</text>
+    
+    <view class="note-meta">
+      <text class="note-time">{{formattedUpdateTime}}</text>
+      <text class="note-category">{{categoryName}}</text>
+    </view>
+    
+    <view class="note-info">
+      <text class="info-item">创建时间：{{formattedCreateTime}}</text>
+      <text class="info-item">最后更新：{{formattedUpdateTime}}</text>
+      <text class="info-item">字数统计：{{wordCount}}字</text>
+    </view>
+    
+    <view class="note-content">
+      <text>{{note.content}}</text>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="edit-btn" bindtap="goToEdit">编辑</button>
+      <button class="delete-btn" bindtap="deleteNote">删除</button>
+    </view>
+  </view>
+</view>

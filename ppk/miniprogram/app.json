@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/index/index",
+    "pages/note/list/list",
+    "pages/note/detail/detail",
+    "pages/note/edit/edit",
+    "pages/target/list/list",
+    "pages/target/detail/detail",
+    "pages/target/edit/edit",
+    "pages/target/checkin/checkin",
+    "pages/profile/index/index",
+    "pages/profile/categories/categories"
+  ],
+  "window": {
+    "backgroundColor": "#F6F6F6",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#F6F6F6",
+    "navigationBarTitleText": "记事小程序",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07C160",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/note/list/list",
+        "text": "笔记",
+        "iconPath": "images/icons/note.png",
+        "selectedIconPath": "images/icons/note-active.png"
+      },
+      {
+        "pagePath": "pages/target/list/list",
+        "text": "目标",
+        "iconPath": "images/icons/target.png",
+        "selectedIconPath": "images/icons/target-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index/index",
+        "text": "我的",
+        "iconPath": "images/icons/usercenter.png",
+        "selectedIconPath": "images/icons/usercenter-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

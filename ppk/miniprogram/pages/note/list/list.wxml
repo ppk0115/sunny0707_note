@@ -1,0 +1,82 @@
+<!--pages/note/list/list.wxml-->
+<view class="container">
+  <!-- 顶部搜索栏 -->
+  <view class="search-bar">
+    <input 
+      class="search-input" 
+      placeholder="搜索笔记" 
+      value="{{searchKeyword}}" 
+      bindinput="onSearchInput"
+      bindconfirm="onSearchConfirm"
+    />
+    <image class="search-icon" src="/images/icons/search.png"></image>
+  </view>
+  
+  <!-- 分类筛选 -->
+  <view class="category-filter">
+    <picker 
+        mode="selector" 
+        range="{{categories}}" 
+        range-key="name" 
+        value="{{selectedCategoryIndex}}" 
+        bindchange="onCategoryChange"
+      >
+      <view class="picker">
+        {{selectedCategoryName || '全部分类'}}
+      </view>
+    </picker>
+    <view class="category-manage" bindtap="goToCategoryManage">
+      <image class="manage-icon" src="/images/icons/setting.png"></image>
+      <text class="manage-text">管理</text>
+    </view>
+  </view>
+  
+  <!-- 顶部轻引导卡片（仅新用户/首次展示） -->
+  <view wx:if="{{showOnboarding}}" class="onboarding-card" catchtap="closeOnboarding">
+    <view class="onboarding-header">
+      <text class="onboarding-title">你好呀，开始记录今天的小事吧</text>
+      <text class="onboarding-close">知道了</text>
+    </view>
+    <view class="onboarding-body">
+      <text class="onboarding-tip">• 在这里记下灵感和待办</text>
+      <text class="onboarding-tip">• 右下角便签可以新建一条笔记</text>
+      <text class="onboarding-tip">• 底部还有目标打卡和个人主页</text>
+    </view>
+  </view>
+  
+  <!-- 笔记列表 -->
+  <view class="note-list">
+      <block wx:if="{{isLoading}}" >
+      <view class="loading">加载中...</view>
+    </block>
+      <block wx:elif="{{notes.length === 0}}" >
+      <view class="empty">
+        <text>暂无笔记</text>
+        <text class="empty-tip">点击右下角按钮添加第一条笔记</text>
+      </view>
+    </block>
+    <block wx:else>
+      <view 
+        class="note-item" 
+        wx:for="{{notes}}" 
+        wx:key="id"
+        bindtap="goToNoteDetail"
+        data-id="{{item.id}}"
+      >
+        <text class="note-title">{{item.title}}</text>
+        <text class="note-content">{{item.content.substring(0, 100)}}{{item.content.length > 100 ? '...' : ''}}</text>
+        <view class="note-meta">
+          <text class="note-time">{{item.updateTime ? item.updateTime : item.createTime}}</text>
+          <text class="note-category">{{item.categoryName || '未分类'}}</text>
+        </view>
+      </view>
+    </block>
+  </view>
+  
+  <!-- 新增笔记按钮（卡通便签贴纸） -->
+  <view class="add-btn" bindtap="goToAddNote">
+    <view class="add-sticker">
+      <image class="add-icon" src="/images/icons/note.png"></image>
+    </view>
+  </view>
+</view>

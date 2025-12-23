@@ -1,0 +1,168 @@
+<!--pages/target/edit/edit.wxml-->
+<view class="container">
+  <!-- 表单区域 -->
+  <form bindsubmit="saveTarget" bindreset="cancelEdit">
+    <!-- 标题输入 -->
+    <view class="form-item">
+      <text class="form-label required">目标标题</text>
+      <input 
+        class="input-control" 
+        placeholder="请输入目标标题" 
+        value="{{title}}" 
+        bindinput="onTitleInput"
+        name="title"
+      />
+    </view>
+    
+    <!-- 描述输入 -->
+    <view class="form-item">
+      <text class="form-label">目标描述</text>
+      <textarea 
+        class="textarea-control" 
+        placeholder="请输入目标描述（可选）" 
+        value="{{description}}" 
+        bindinput="onDescriptionInput"
+        name="description"
+        auto-height
+        maxlength="-1"
+      ></textarea>
+    </view>
+    
+    <!-- 目标类型选择 -->
+    <view class="form-item">
+      <text class="form-label required">目标类型</text>
+      <radio-group class="radio-group" bindchange="onTypeChange">
+        <label class="radio-item">
+          <radio value="once" checked="{{type === 'once'}}"/>一次性目标
+        </label>
+        <label class="radio-item">
+          <radio value="daily" checked="{{type === 'daily'}}"/>每日目标
+        </label>
+        <label class="radio-item">
+          <radio value="weekly" checked="{{type === 'weekly'}}"/>每周目标
+        </label>
+      </radio-group>
+    </view>
+    
+    <!-- 分类选择 -->
+    <view class="form-item">
+      <text class="form-label">分类</text>
+      <picker 
+        mode="selector" 
+        range="{{categories}}" 
+        range-key="name" 
+        value="{{categoryIndex}}" 
+        bindchange="onCategoryChange"
+      >
+        <view class="picker-control">
+          {{selectedCategoryName || '选择分类'}}
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 日期选择 -->
+    <view class="form-item">
+      <text class="form-label required">开始日期</text>
+      <picker 
+        mode="date" 
+        value="{{startDate}}" 
+        bindchange="onStartDateChange"
+      >
+        <view class="picker-control">
+          {{startDate}}
+        </view>
+      </picker>
+    </view>
+    
+    <view class="form-item">
+      <text class="form-label required">结束日期</text>
+      <picker 
+        mode="date" 
+        value="{{endDate}}" 
+        bindchange="onEndDateChange"
+      >
+        <view class="picker-control">
+          {{endDate}}
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 每周生效日期选择（仅每周目标显示） -->
+    <view class="form-item" wx:if="{{type === 'weekly'}}">
+      <text class="form-label required">每周生效日期</text>
+      <view class="weekday-selector">
+        <view 
+          class="weekday-item {{isWeekdaySelected(0) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="0"
+        >
+          日
+        </view>
+        <view 
+          class="weekday-item {{isWeekdaySelected(1) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="1"
+        >
+          一
+        </view>
+        <view 
+          class="weekday-item {{isWeekdaySelected(2) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="2"
+        >
+          二
+        </view>
+        <view 
+          class="weekday-item {{isWeekdaySelected(3) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="3"
+        >
+          三
+        </view>
+        <view 
+          class="weekday-item {{isWeekdaySelected(4) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="4"
+        >
+          四
+        </view>
+        <view 
+          class="weekday-item {{isWeekdaySelected(5) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="5"
+        >
+          五
+        </view>
+        <view 
+          class="weekday-item {{isWeekdaySelected(6) ? 'selected' : ''}}"
+          bindtap="onWeekdayChange"
+          data-index="6"
+        >
+          六
+        </view>
+      </view>
+    </view>
+    
+    <!-- 总打卡次数 -->
+    <view class="form-item">
+      <text class="form-label required">每日打卡次数</text>
+      <input 
+        class="input-control" 
+        type="number" 
+        placeholder="请输入每日需要打卡的次数" 
+        value="{{totalTimes}}" 
+        bindinput="onTotalTimesInput"
+        name="totalTimes"
+        min="1"
+      />
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-buttons">
+      <button class="cancel-btn" formType="reset" disabled="{{isSubmitting}}">取消</button>
+      <button class="save-btn" formType="submit" disabled="{{isSubmitting}}">
+        {{isSubmitting ? '保存中...' : (targetId ? '更新' : '保存')}}
+      </button>
+    </view>
+  </form>
+</view>

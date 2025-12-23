@@ -1,0 +1,38 @@
+<!--pages/target/checkin/checkin.wxml-->
+<view class="container">
+  <!-- 目标信息 -->
+  <view class="target-info" wx:if="target">
+    <text class="target-title">{{target.title}}</text>
+    <text class="target-type">{{target.type === 'once' ? '一次性目标' : (target.type === 'daily' ? '每日目标' : '每周目标')}}</text>
+  </view>
+  
+  <!-- 打卡进度 -->
+  <view class="checkin-progress">
+    <text class="progress-title">今日打卡进度</text>
+    <view class="progress-circle">
+      <text class="progress-number">{{currentTimes}}/{{target ? target.totalTimes : 0}}</text>
+      <text class="progress-label">次</text>
+    </view>
+    <view class="progress-bar">
+      <view 
+        class="progress-fill" 
+        style="width: {{target ? (currentTimes / target.totalTimes) * 100 : 0}}%"
+      ></view>
+    </view>
+    <text class="progress-desc">
+      {{target ? (currentTimes >= target.totalTimes ? '今日已完成所有打卡' : '继续加油！') : ''}}
+    </text>
+  </view>
+  
+  <!-- 打卡按钮 -->
+  <button 
+    class="checkin-btn" 
+    bindtap="doCheckin"
+    disabled="{{isSubmitting || (target && currentTimes >= target.totalTimes)}}"
+  >
+    {{isSubmitting ? '打卡中...' : (target && currentTimes >= target.totalTimes ? '今日已完成' : '打卡')}}
+  </button>
+  
+  <!-- 返回按钮 -->
+  <button class="back-btn" bindtap="goBack">返回</button>
+</view>

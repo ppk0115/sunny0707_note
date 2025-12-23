@@ -1,0 +1,125 @@
+<!--pages/target/list/list.wxml-->
+<view class="container">
+  <!-- 筛选区域 -->
+  <view class="filter-section">
+    <!-- 分类筛选 -->
+    <view class="filter-item category-filter-wrapper">
+      <picker 
+        mode="selector" 
+        range="{{categories}}" 
+        range-key="name" 
+        value="{{selectedCategoryIndex}}" 
+        bindchange="onCategoryChange"
+      >
+        <view class="filter-picker">
+          {{selectedCategoryName || '全部分类'}}
+        </view>
+      </picker>
+      <view class="category-manage" bindtap="goToCategoryManage">
+        <image class="manage-icon" src="/images/icons/setting.png"></image>
+        <text class="manage-text">管理</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 日期选择拖动条 -->
+  <view class="date-slider-container">
+    <scroll-view 
+      class="date-scroll-view" 
+      scroll-x 
+      enable-flex 
+      show-scrollbar="false"
+      bindscroll="onDateScroll"
+      scroll-left="{{scrollLeft}}"
+    >
+      <view class="date-items">
+        <block wx:for="{{dateList}}" wx:key="date">
+          <view 
+            class="date-item {{selectedDate === item.date ? 'active' : ''}}"
+            bindtap="onDateSelect"
+            data-date="{{item.date}}"
+          >
+            <text class="date-weekday">{{item.weekday}}</text>
+            <text class="date-day">{{item.day}}</text>
+            <text class="date-month">{{item.month}}月</text>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+  
+  <!-- 目标列表 -->
+  <view class="target-grid">
+    <block wx:if="{{isLoading}}">
+      <view class="loading">加载中...</view>
+    </block>
+    <block wx:elif="{{filteredTargets.length === 0}}">
+      <view class="empty">
+        <text>暂无目标</text>
+        <text class="empty-tip">点击右下角按钮添加第一个目标</text>
+      </view>
+    </block>
+    <block wx:else>
+      <view 
+        class="target-item" 
+        wx:for="{{filteredTargets}}" 
+        wx:key="_id"
+        bindtap="goToTargetDetail"
+        bindlongpress="onTargetLongPress"
+        data-id="{{item._id}}"
+        data-item="{{item}}"
+      >
+        <text class="target-title">{{item.title}}</text>
+        
+        <!-- 目标类型标签 -->
+        <view class="target-type-tag">
+          <text>{{item.type === 'once' ? '一次性' : (item.type === 'daily' ? '每日' : '每周')}}</text>
+        </view>
+        
+        <!-- 打卡进度 -->
+        <view class="checkin-progress">
+          <view class="progress-bar">
+            <view 
+              class="progress-fill" 
+              style="width: {{(item.todayCheckinTimes / item.totalTimes) * 100}}%"
+            ></view>
+          </view>
+          <text class="progress-text">
+            {{item.todayCheckinTimes}}/{{item.totalTimes}}次
+          </text>
+        </view>
+        
+        <!-- 目标状态 -->
+        <view class="target-status">
+          <text class="status-tag {{item.status}}">
+            {{item.status === 'active' ? '进行中' : (item.status === 'completed' ? '已完成' : '已过期')}}
+          </text>
+        </view>
+        
+        <view class="target-meta">
+          <text class="target-time">{{item.timeText}}</text>
+          <text class="target-category">{{item.categoryName || '未分类'}}</text>
+        </view>
+        
+        <!-- 卡通小狗打卡按钮 -->
+        <view 
+          class="dog-checkin-btn"
+          catchtap="onDirectCheckin"
+          data-id="{{item._id}}"
+          data-item="{{item}}"
+          wx:if="{{item.status === 'active'}}"
+        >
+          <view class="dog-icon">🐶</view>
+          <text class="btn-text">打卡</text>
+        </view>
+      </view>
+    </block>
+  </view>
+  
+  <!-- 新增目标按钮（卡通便签贴纸） -->
+  <view class="add-btn" bindtap="goToAddTarget">
+    <view class="add-sticker">
+      <image class="add-icon" src="/images/icons/note.png"></image>
+    </view>
+  </view>
+</view>

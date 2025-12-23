@@ -1,0 +1,16 @@
+<!--index.wxml-->
+<view class="container">
+  <view class="welcome">
+    <text class="welcome-text">欢迎使用记事小程序</text>
+  </view>
+  <view class="quick-entrance">
+    <view class="entrance-item" bindtap="goToNoteList">
+      <image class="item-icon" src="/images/icons/note.png"></image>
+      <text class="item-text">笔记</text>
+    </view>
+    <view class="entrance-item" bindtap="goToTargetList">
+      <image class="item-icon" src="/images/icons/target.png"></image>
+      <text class="item-text">目标</text>
+    </view>
+  </view>
+</view>
