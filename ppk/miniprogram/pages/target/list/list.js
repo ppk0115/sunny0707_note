@@ -226,9 +226,19 @@ Page({
     .then(res => {
       if (res.code === 0) {
         const targets = res.data;
+        const statusMap = {
+          0: { key: 'active', label: '进行中' },
+          1: { key: 'completed', label: '已完成' },
+          2: { key: 'expired', label: '已过期' }
+        };
         
         // 处理目标数据，添加分类名称和格式化的时间文本
         const processedTargets = targets.map(target => {
+          let weekdays = target.weekdays;
+          if (typeof weekdays === 'string' && weekdays.length > 0) {
+            weekdays = weekdays.split(',').map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+          }
+
           // 获取分类名称
           let categoryName = '未分类';
           if (this.data.categories) {
@@ -247,14 +257,19 @@ Page({
           } else {
             // 处理每周目标的星期几
             const weekdayMap = ['日','一','二','三','四','五','六'];
-            const weekdaysText = target.weekdays ? target.weekdays.map(day => weekdayMap[day]).join('、') : '';
+            const weekdaysText = weekdays ? weekdays.map(day => weekdayMap[day]).join('、') : '';
             timeText = '每周' + weekdaysText;
           }
+
+          const statusInfo = statusMap[target.status] || statusMap[0];
           
           return {
             ...target,
+            weekdays,
             categoryName,
-            timeText
+            timeText,
+            statusKey: statusInfo.key,
+            statusLabel: statusInfo.label
           };
         });
         
@@ -343,7 +358,7 @@ Page({
   // 分类选择
   onCategoryChange(e) {
     const selectedCategoryIndex = e.detail.value;
-    const selectedCategory = this.data.categories[selectedCategoryIndex]?._id || '';
+    const selectedCategory = this.data.categories[selectedCategoryIndex]?.id || '';
     const selectedCategoryName = this.data.categories[selectedCategoryIndex]?.name || '';
     
     this.setData({
@@ -403,7 +418,7 @@ Page({
     
     // 调用本地API进行打卡
     request({
-      path: `/api/v1/checkin/${targetId}`,
+      path: `/api/v1/targets/${targetId}/checkin`,
       method: 'POST'
     })
     .then(res => {

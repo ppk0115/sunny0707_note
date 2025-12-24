@@ -96,6 +96,7 @@ Page({
       const mergedUserInfo = {
         ...backendUser,
         nickname: userProfile.nickName,
+        nickName: userProfile.nickName,
         avatarUrl: userProfile.avatarUrl,
         gender: userProfile.gender || 0,
         province: userProfile.province || '',

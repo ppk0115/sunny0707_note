@@ -10,6 +10,9 @@ import {
   HttpStatus,
   HttpException,
 } from '@nestjs/common';
+import * as express from 'express';
+import { join } from 'path';
+import { readFileSync } from 'fs';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -52,7 +55,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const httpsOptions = {
+    key: readFileSync(join(process.cwd(), 'certs', '127.0.0.1-key.pem')),
+    cert: readFileSync(join(process.cwd(), 'certs', '127.0.0.1.pem')),
+  };
+
+  const app = await NestFactory.create(AppModule, { httpsOptions });
+  app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalPipes(
     new ValidationPipe({

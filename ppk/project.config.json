@@ -1,6 +1,5 @@
 {
   "miniprogramRoot": "miniprogram/",
-  "cloudfunctionRoot": "cloudfunctions/",
   "setting": {
     "urlCheck": true,
     "es6": true,
@@ -45,9 +44,8 @@
     "disableSWC": true
   },
   "appid": "wxf8aa944c2c5af06a",
-  "projectname": "quickstart-wx-cloud",
+  "projectname": "sunny0707-note",
   "libVersion": "2.20.1",
-  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
   "condition": {
     "search": {
       "list": []

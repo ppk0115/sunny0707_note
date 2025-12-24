@@ -1,4 +1,6 @@
 // pages/profile/index/index.js
+const { request, getBaseUrl } = require('../../../utils/api');
+
 Page({
   data: {
     userInfo: {
@@ -43,48 +45,56 @@ Page({
   // 加载用户信息
   loadUserInfo() {
     const app = getApp();
+    const normalizeUser = (user) => {
+      const nickName = user?.nickname || user?.nickName || '用户';
+      let avatarUrl = user?.avatarUrl || '/images/avatar.png';
+      if (avatarUrl && avatarUrl.startsWith('/')) {
+        avatarUrl = getBaseUrl() + avatarUrl;
+      }
+      const openid = user?.openid || '';
+      return { nickName, avatarUrl, openid };
+    };
+
     if (app.globalData.userInfo) {
       this.setData({
-        userInfo: {
-          nickName: app.globalData.userInfo.nickName,
-          avatarUrl: app.globalData.userInfo.avatarUrl,
-          openid: app.globalData.userInfo.openid
-        }
+        userInfo: normalizeUser(app.globalData.userInfo)
       });
     }
+
+    request({
+      path: '/api/v1/user/me',
+      method: 'GET',
+      needAuth: true
+    })
+      .then(res => {
+        if (res.code === 0 && res.data) {
+          const normalized = normalizeUser(res.data);
+          app.globalData.userInfo = { ...res.data, nickName: normalized.nickName };
+          wx.setStorageSync('userInfo', app.globalData.userInfo);
+          this.setData({ userInfo: normalized });
+        }
+      })
+      .catch(err => {
+        console.error('加载用户信息失败：', err);
+      });
   },
   // 加载统计数据
   loadStats() {
     this.setData({ isLoading: true });
-    const db = wx.cloud.database();
-    const app = getApp();
-    const openid = app.globalData.userInfo.openid;
-    
-    // 统计笔记数量
-    const getNotesCount = db.collection('notes').where({ openid }).count();
-    
-    // 统计目标总数
-    const getTargetsCount = db.collection('targets').where({ openid }).count();
-    
-    // 统计已完成目标数量
-    const getCompletedTargetsCount = db.collection('targets')
-      .where({ 
-        openid, 
-        status: 'completed' 
-      })
-      .count();
-    
-    // 并行执行所有统计查询
-    Promise.all([getNotesCount, getTargetsCount, getCompletedTargetsCount])
-      .then(results => {
-        this.setData({
-          stats: {
-            notesCount: results[0].total,
-            targetsCount: results[1].total,
-            completedTargetsCount: results[2].total
-          },
-          isLoading: false
-        });
+    request({
+      path: '/api/v1/user/stats',
+      method: 'GET',
+      needAuth: true
+    })
+      .then(res => {
+        if (res.code === 0 && res.data) {
+          this.setData({
+            stats: res.data,
+            isLoading: false
+          });
+        } else {
+          throw new Error(res.msg || '加载统计失败');
+        }
       })
       .catch(err => {
         console.error('加载统计数据失败：', err);
@@ -112,40 +122,80 @@ Page({
       title: '更新中...',
     });
     
-    const db = wx.cloud.database();
     const app = getApp();
-    const openid = app.globalData.userInfo.openid;
-    
-    // 更新数据库中的用户头像
-    db.collection('users').where({ openid }).update({
-      data: {
-        avatarUrl: avatarUrl,
-        updateTime: new Date()
-      }
-    })
-    .then(() => {
-      // 更新全局变量
-      app.globalData.userInfo.avatarUrl = avatarUrl;
-      // 更新本地存储
-      wx.setStorageSync('userInfo', app.globalData.userInfo);
-      // 更新页面数据
-      this.setData({
-        'userInfo.avatarUrl': avatarUrl
-      });
-      wx.hideLoading();
-      wx.showToast({
-        title: '头像更新成功',
-        icon: 'success'
-      });
-    })
-    .catch(err => {
-      console.error('更新头像失败：', err);
-      wx.hideLoading();
-      wx.showToast({
-        title: '更新失败',
-        icon: 'none'
+
+    const token = wx.getStorageSync('token') || '';
+    const uploadUrl = `${getBaseUrl()}/api/v1/user/avatar`;
+
+    const uploadPromise = new Promise((resolve, reject) => {
+      wx.uploadFile({
+        url: uploadUrl,
+        filePath: avatarUrl,
+        name: 'file',
+        header: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        success: (res) => {
+          let data = null;
+          try {
+            data = JSON.parse(res.data);
+          } catch (err) {
+            return reject(err);
+          }
+
+          if (!data || data.code !== 0) {
+            return reject(new Error(data?.msg || '头像上传失败'));
+          }
+
+          resolve(data);
+        },
+        fail: (err) => reject(err)
       });
     });
+
+    uploadPromise
+      .then(data => {
+        let newAvatarUrl = data.data?.avatarUrl || '';
+        if (newAvatarUrl && newAvatarUrl.startsWith('/')) {
+          newAvatarUrl = getBaseUrl() + newAvatarUrl;
+        }
+
+        return request({
+          path: '/api/v1/user/me',
+          method: 'PUT',
+          data: { avatarUrl: newAvatarUrl },
+          needAuth: true
+        });
+      })
+      .then(res => {
+        if (res.code === 0) {
+          const normalized = {
+            nickName: res.data.nickname || res.data.nickName || '用户',
+            avatarUrl: res.data.avatarUrl || '/images/avatar.png',
+            openid: res.data.openid || ''
+          };
+          app.globalData.userInfo = { ...res.data, nickName: normalized.nickName };
+          wx.setStorageSync('userInfo', app.globalData.userInfo);
+          this.setData({
+            'userInfo.avatarUrl': normalized.avatarUrl
+          });
+          wx.hideLoading();
+          wx.showToast({
+            title: '头像更新成功',
+            icon: 'success'
+          });
+        } else {
+          throw new Error(res.msg || '更新失败');
+        }
+      })
+      .catch(err => {
+        console.error('更新头像失败：', err);
+        wx.hideLoading();
+        wx.showToast({
+          title: '更新失败',
+          icon: 'none'
+        });
+      });
   },
   // 编辑昵称
   editNickname() {
@@ -181,41 +231,38 @@ Page({
       title: '更新中...',
     });
     
-    const db = wx.cloud.database();
     const app = getApp();
-    const openid = app.globalData.userInfo.openid;
-    
-    // 更新数据库中的用户昵称
-    db.collection('users').where({ openid }).update({
-      data: {
-        nickName: newNickname,
-        updateTime: new Date()
-      }
+    request({
+      path: '/api/v1/user/me',
+      method: 'PUT',
+      data: { nickname: newNickname },
+      needAuth: true
     })
-    .then(() => {
-      // 更新全局变量
-      app.globalData.userInfo.nickName = newNickname;
-      // 更新本地存储
-      wx.setStorageSync('userInfo', app.globalData.userInfo);
-      // 更新页面数据
-      this.setData({
-        'userInfo.nickName': newNickname,
-        showNicknameModal: false
+      .then(res => {
+        if (res.code === 0) {
+          app.globalData.userInfo = { ...res.data, nickName: newNickname };
+          wx.setStorageSync('userInfo', app.globalData.userInfo);
+          this.setData({
+            'userInfo.nickName': newNickname,
+            showNicknameModal: false
+          });
+          wx.hideLoading();
+          wx.showToast({
+            title: '昵称更新成功',
+            icon: 'success'
+          });
+        } else {
+          throw new Error(res.msg || '更新昵称失败');
+        }
+      })
+      .catch(err => {
+        console.error('更新昵称失败：', err);
+        wx.hideLoading();
+        wx.showToast({
+          title: '更新失败',
+          icon: 'none'
+        });
       });
-      wx.hideLoading();
-      wx.showToast({
-        title: '昵称更新成功',
-        icon: 'success'
-      });
-    })
-    .catch(err => {
-      console.error('更新昵称失败：', err);
-      wx.hideLoading();
-      wx.showToast({
-        title: '更新失败',
-        icon: 'none'
-      });
-    });
   },
   // 同步微信头像
   syncWechatAvatar() {

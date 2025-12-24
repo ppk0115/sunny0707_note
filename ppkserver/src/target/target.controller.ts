@@ -40,6 +40,15 @@ export class TargetController {
     return this.targetService.detail(user.uid, parseInt(id));
   }
 
+  // 获取目标打卡记录
+  @Get(':id/checkins')
+  async checkins(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+  ) {
+    return this.targetService.checkins(user.uid, parseInt(id));
+  }
+
   // 新增目标
   @Post()
   async create(
@@ -69,11 +78,8 @@ export class TargetController {
   }
 
   // 今日打卡记录接口
-  @Post('/checkin/:targetId')
-  async checkin(
-    @CurrentUser() user: JwtPayload,
-    @Param('targetId') targetId: string,
-  ) {
-    return this.targetService.checkin(user.uid, parseInt(targetId));
+  @Post(':id/checkin')
+  async checkin(@CurrentUser() user: JwtPayload, @Param('id') id: string) {
+    return this.targetService.checkin(user.uid, parseInt(id));
   }
 }

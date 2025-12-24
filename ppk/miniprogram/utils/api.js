@@ -1,6 +1,6 @@
 // miniprogram/utils/api.js
 // 默认使用本地开发地址
-let BASE_URL = 'http://127.0.0.1:3000'; 
+let BASE_URL = 'https://127.0.0.1:3000'; 
 // 真机调试要换成你电脑局域网 IP，比如：http://192.168.1.8:3000
 
 // 全局变量：用于处理并发401时的登录状态
@@ -36,6 +36,14 @@ function clearToken() {
 function setBaseUrl(url) {
   BASE_URL = url;
   console.log(`[API] Base URL set to: ${url}`);
+}
+
+/**
+ * 获取当前Base URL
+ * @returns {string}
+ */
+function getBaseUrl() {
+  return BASE_URL;
 }
 
 /**
@@ -230,6 +238,7 @@ async function ensureLogin(passedCode) {
 module.exports = {
   BASE_URL,
   setBaseUrl,
+  getBaseUrl,
   request,
   ensureLogin,
   getToken,

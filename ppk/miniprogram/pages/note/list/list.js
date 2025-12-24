@@ -62,8 +62,11 @@ Page({
       if (res.code === 0) {
         // 处理笔记数据，添加分类名称
         const notes = res.data.map(note => {
+          const content = note.content || '';
           return {
             ...note,
+            title: note.title || '',
+            content,
             categoryName: this.getCategoryName(note.categoryId)
           };
         });

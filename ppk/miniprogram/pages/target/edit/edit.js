@@ -105,6 +105,10 @@ Page({
     .then(res => {
       if (res.code === 0) {
         const target = res.data;
+        let weekdays = target.weekdays || [];
+        if (typeof weekdays === 'string' && weekdays.length > 0) {
+          weekdays = weekdays.split(',').map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+        }
         this.setData({
           title: target.title,
           description: target.content,
@@ -112,7 +116,7 @@ Page({
           category: target.categoryId,
           startDate: target.startDate,
           endDate: target.endDate,
-          weekdays: target.weekdays || [],
+          weekdays,
           totalTimes: target.totalTimes,
           completedTimes: target.completedTimes,
           status: target.status
@@ -152,7 +156,7 @@ Page({
   // 分类选择
   onCategoryChange(e) {
     const categoryIndex = e.detail.value;
-    const category = this.data.categories[categoryIndex]?._id || '';
+    const category = this.data.categories[categoryIndex]?.id || '';
     const selectedCategoryName = this.data.categories[categoryIndex]?.name || '';
     
     this.setData({

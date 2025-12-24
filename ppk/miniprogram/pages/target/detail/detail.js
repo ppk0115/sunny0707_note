@@ -12,6 +12,7 @@ Page({
     checkins: [], // 打卡记录
     isLoading: true, // 是否正在加载
     todayCheckin: null, // 今日打卡记录
+    categoryIndex: 0, // 分类选择器索引
     targetCategoryName: '未分类', // 目标分类名称
     targetTimeText: '' // 格式化的时间文本
   },
@@ -42,8 +43,12 @@ Page({
     })
     .then(res => {
       if (res.code === 0) {
+        const target = {
+          ...res.data,
+          description: res.data.content || ''
+        };
         this.setData({
-          target: res.data
+          target
         });
         // 目标数据加载完成后，更新目标信息
         this.updateTargetInfo();
@@ -98,7 +103,7 @@ Page({
     if (!this.data.target) return;
     
     // 更新分类名称
-    const categoryName = this.getCategoryName(this.data.target.category);
+    const categoryName = this.getCategoryName(this.data.target.categoryId);
     
     // 更新时间文本
     let timeText = '';
@@ -109,50 +114,59 @@ Page({
     } else {
       // 处理每周目标的星期几
       const weekdayMap = ['日','一','二','三','四','五','六'];
-      const weekdaysText = this.data.target.weekdays ? 
-        this.data.target.weekdays.map(day => weekdayMap[day]).join('、') : '';
+      let weekdays = this.data.target.weekdays;
+      if (typeof weekdays === 'string' && weekdays.length > 0) {
+        weekdays = weekdays.split(',').map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+      }
+      const weekdaysText = weekdays ? weekdays.map(day => weekdayMap[day]).join('、') : '';
       timeText = weekdaysText;
     }
     
+    let categoryIndex = 0;
+    if (this.data.categories && this.data.categories.length > 0) {
+      const idx = this.data.categories.findIndex(
+        (cat) => cat.id === this.data.target.categoryId
+      );
+      if (idx >= 0) categoryIndex = idx;
+    }
+
     this.setData({
       targetCategoryName: categoryName,
-      targetTimeText: timeText
+      targetTimeText: timeText,
+      categoryIndex
     });
   },
   // 加载打卡记录
   loadCheckins() {
     this.setData({ isLoading: true });
-    const db = wx.cloud.database();
-    db.collection('checkins')
-      .where({
-        targetId: this.targetId
-      })
-      .orderBy('checkinDate', 'desc')
-      .get()
-      .then(res => {
-        const checkins = res.data;
-        
-        // 检查今日是否已经打卡
-        const today = new Date().toDateString();
-        const todayCheckin = checkins.find(checkin => {
-          const checkinDate = new Date(checkin.checkinDate).toDateString();
-          return checkinDate === today;
-        });
-        
-        this.setData({
-          checkins,
-          todayCheckin,
-          isLoading: false
-        });
-      })
-      .catch(err => {
-        console.error('加载打卡记录失败：', err);
-        this.setData({ isLoading: false });
-        wx.showToast({
-          title: '加载失败',
-          icon: 'none'
-        });
+    request({
+      path: `/api/v1/targets/${this.targetId}/checkins`,
+      method: 'GET'
+    })
+    .then(res => {
+      if (res.code !== 0) throw new Error(res.msg || '加载打卡记录失败');
+
+      const checkins = res.data || [];
+      const today = new Date().toDateString();
+      const todayCheckin = checkins.find(checkin => {
+        const checkinDate = new Date(checkin.checkinDate).toDateString();
+        return checkinDate === today;
       });
+
+      this.setData({
+        checkins,
+        todayCheckin,
+        isLoading: false
+      });
+    })
+    .catch(err => {
+      console.error('加载打卡记录失败：', err);
+      this.setData({ isLoading: false });
+      wx.showToast({
+        title: '加载失败',
+        icon: 'none'
+      });
+    });
   },
   // 标题输入事件
   onTitleInput(e) {
@@ -175,7 +189,7 @@ Page({
     this.setData({
       categoryIndex,
       targetCategoryName: selectedCategory.name,
-      'target.category': selectedCategory._id
+      'target.categoryId': selectedCategory.id
     });
   },
   // 每日打卡次数输入事件
@@ -213,7 +227,7 @@ Page({
       title: this.data.target.title,
       content: this.data.target.description,
       type: this.data.target.type,
-      categoryId: this.data.target.category,
+      categoryId: this.data.target.categoryId,
       totalTimes: this.data.target.totalTimes
     };
     

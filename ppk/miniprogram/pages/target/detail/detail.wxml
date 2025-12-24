@@ -119,7 +119,7 @@
           <text class="no-history">暂无打卡记录</text>
         </block>
         <block wx:else>
-          <view class="checkin-item" wx:for="{{checkins.slice(0, 5)}}" wx:key="_id">
+          <view class="checkin-item" wx:for="{{checkins.slice(0, 5)}}" wx:key="id">
             <text class="checkin-date">{{item.checkinDate}}</text>
             <text class="checkin-times">打卡 {{item.times}} 次</text>
           </view>

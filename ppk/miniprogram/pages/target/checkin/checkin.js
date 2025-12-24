@@ -23,8 +23,10 @@ Page({
     })
     .then(res => {
       if (res.code === 0) {
+        const target = res.data;
         this.setData({
-          target: res.data
+          target,
+          currentTimes: target.todayCheckinTimes || 0
         });
       } else {
         throw new Error(res.msg || '加载目标详情失败');
@@ -57,7 +59,7 @@ Page({
     
     // 调用本地API进行打卡
     request({
-      path: `/api/v1/checkin/${this.targetId}`,
+      path: `/api/v1/targets/${this.targetId}/checkin`,
       method: 'POST'
     })
     .then(res => {

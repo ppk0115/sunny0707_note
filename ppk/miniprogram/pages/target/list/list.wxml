@@ -63,10 +63,10 @@
       <view 
         class="target-item" 
         wx:for="{{filteredTargets}}" 
-        wx:key="_id"
+        wx:key="id"
         bindtap="goToTargetDetail"
         bindlongpress="onTargetLongPress"
-        data-id="{{item._id}}"
+        data-id="{{item.id}}"
         data-item="{{item}}"
       >
         <text class="target-title">{{item.title}}</text>
@@ -91,8 +91,8 @@
         
         <!-- 目标状态 -->
         <view class="target-status">
-          <text class="status-tag {{item.status}}">
-            {{item.status === 'active' ? '进行中' : (item.status === 'completed' ? '已完成' : '已过期')}}
+          <text class="status-tag {{item.statusKey}}">
+            {{item.statusLabel}}
           </text>
         </view>
         
@@ -105,9 +105,9 @@
         <view 
           class="dog-checkin-btn"
           catchtap="onDirectCheckin"
-          data-id="{{item._id}}"
+          data-id="{{item.id}}"
           data-item="{{item}}"
-          wx:if="{{item.status === 'active'}}"
+          wx:if="{{item.statusKey === 'active'}}"
         >
           <view class="dog-icon">🐶</view>
           <text class="btn-text">打卡</text>
